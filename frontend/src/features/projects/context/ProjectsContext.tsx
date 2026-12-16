@@ -5,7 +5,7 @@ import {
   useState,
   type ReactNode,
 } from "react";
-import type { Project, ArchitectureType } from "../../../types/project";
+import type { Project, ArchitectureType, StepConfiguration } from "../../../types/project";
 import { mockProjects } from "../../dashboard/data/mock-projects";
 
 interface CreateProjectInput {
@@ -20,6 +20,11 @@ interface ProjectsContextValue {
   updateSelectedSteps: (
     projectId: string,
     selectedSteps: string[],
+  ) => void;
+  updateStepConfiguration: (
+    projectId: string,
+    stepId: string,
+    configuration: StepConfiguration,
   ) => void;
 }
 
@@ -42,6 +47,11 @@ function loadProjects(): Project[] {
           selectedSteps: Array.isArray(project.selectedSteps)
             ? project.selectedSteps
             : [],
+          stepConfigurations:
+            project.stepConfigurations &&
+            typeof project.stepConfigurations === "object"
+              ? project.stepConfigurations
+              : {},
         }));
       }
     }
@@ -77,6 +87,7 @@ export function ProjectsProvider({ children }: ProjectsProviderProps) {
       specificationVersion: "v1.0",
       updatedAt: new Date().toISOString().slice(0, 10),
       selectedSteps: [],
+      stepConfigurations: {},
     };
 
     setProjects((currentProjects) => [project, ...currentProjects]);
@@ -95,12 +106,33 @@ export function ProjectsProvider({ children }: ProjectsProviderProps) {
     );
   };
 
+  const updateStepConfiguration = (
+    projectId: string,
+    stepId: string,
+    configuration: StepConfiguration,
+  ) => {
+    setProjects((currentProjects) =>
+      currentProjects.map((project) =>
+        project.id === projectId
+          ? {
+              ...project,
+              stepConfigurations: {
+                ...project.stepConfigurations,
+                [stepId]: configuration,
+              },
+            }
+          : project,
+      ),
+    );
+  };
+
   return (
     <ProjectsContext.Provider
       value={{
         projects,
         createProject,
         updateSelectedSteps,
+        updateStepConfiguration,
       }}
     >
       {children}

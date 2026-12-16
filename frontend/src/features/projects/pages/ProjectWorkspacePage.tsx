@@ -4,6 +4,7 @@ import { WorkspaceSidebar } from "../components/workspace/WorkspaceSidebar";
 import { WorkspaceHeader } from "../components/workspace/WorkspaceHeader";
 import { WorkspaceOverview } from "../components/workspace/WorkspaceOverview";
 import SelectArchitectureStepsPage from "./SelectArchitectureStepsPage";
+import ProjectConfigurationPage from "./ProjectConfigurationPage";
 
 const stepTitles: Record<string, string> = {
   steps: "Select Architecture Steps",
@@ -61,16 +62,23 @@ export function ProjectWorkspacePage() {
                 project={project}
               />
             ) : (
-              <div className="mx-auto max-w-6xl">
-                <h1 className="text-2xl font-semibold text-slate-900">
-                  {stepTitles[stepId]}
-                </h1>
+              stepId === "configuration" ? (
+                <ProjectConfigurationPage
+                  key={project.id}
+                  project={project}
+                />
+              ) : (
+                <div className="mx-auto max-w-6xl">
+                  <h1 className="text-2xl font-semibold text-slate-900">
+                    {stepTitles[stepId]}
+                  </h1>
 
-                <p className="mt-2 text-sm text-slate-500">
-                  This workspace section will be implemented in the
-                  next development steps.
-                </p>
-              </div>
+                  <p className="mt-2 text-sm text-slate-500">
+                    This workspace section will be implemented in the
+                      next development steps.
+                  </p>
+                </div>
+              )
             )
           )}
         </main>

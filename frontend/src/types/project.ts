@@ -5,6 +5,10 @@ export type ProjectStatus =
   | "In Progress"
   | "Ready";
 
+export type ConfigurationValue = string | number | boolean;
+
+export type StepConfiguration = Record<string, ConfigurationValue>;
+
 export interface Project {
   id: string;
   name: string;
@@ -14,4 +18,5 @@ export interface Project {
   specificationVersion: string;
   updatedAt: string;
   selectedSteps: string[];
+  stepConfigurations: Record<string, StepConfiguration>;
 }
