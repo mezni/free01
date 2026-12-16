@@ -7,6 +7,7 @@ import { AppHeader } from "./AppHeader";
 const pageTitles: Record<string, string> = {
   "/": "Dashboard",
   "/projects": "Projects",
+  "/projects/new": "Create Project",
   "/settings": "Settings",
 };
 

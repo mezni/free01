@@ -1,14 +1,16 @@
+import { DashboardStats } from "../components/DashboardStats";
+import { RecentProjects } from "../components/RecentProjects";
+import { WelcomeSection } from "../components/WelcomeSection";
+import { mockProjects } from "../data/mock-projects";
 
 export function DashboardPage() {
   return (
-    <section>
-      <h1 className="text-2xl font-semibold text-slate-900">
-        Welcome to Arch-Forge
-      </h1>
-      <p className="mt-2 text-slate-500">
-        Design, configure and generate your AI architectures.
-      </p>
-    </section>
+    <div className="mx-auto max-w-7xl space-y-8">
+      <WelcomeSection />
+
+      <DashboardStats projects={mockProjects} />
+
+      <RecentProjects projects={mockProjects} />
+    </div>
   );
 }
-
