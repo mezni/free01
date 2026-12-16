@@ -17,6 +17,10 @@ interface CreateProjectInput {
 interface ProjectsContextValue {
   projects: Project[];
   createProject: (input: CreateProjectInput) => Project;
+  updateSelectedSteps: (
+    projectId: string,
+    selectedSteps: string[],
+  ) => void;
 }
 
 const STORAGE_KEY = "arch-forge-projects";
@@ -33,7 +37,12 @@ function loadProjects(): Project[] {
       const parsed: unknown = JSON.parse(storedProjects);
 
       if (Array.isArray(parsed)) {
-        return parsed as Project[];
+        return parsed.map((project) => ({
+          ...project,
+          selectedSteps: Array.isArray(project.selectedSteps)
+            ? project.selectedSteps
+            : [],
+        }));
       }
     }
   } catch {
@@ -67,6 +76,7 @@ export function ProjectsProvider({ children }: ProjectsProviderProps) {
       status: "Draft",
       specificationVersion: "v1.0",
       updatedAt: new Date().toISOString().slice(0, 10),
+      selectedSteps: [],
     };
 
     setProjects((currentProjects) => [project, ...currentProjects]);
@@ -74,8 +84,25 @@ export function ProjectsProvider({ children }: ProjectsProviderProps) {
     return project;
   }
 
+  const updateSelectedSteps = (
+    projectId: string,
+    selectedSteps: string[],
+  ) => {
+    setProjects((currentProjects) =>
+      currentProjects.map((project) =>
+        project.id === projectId ? { ...project, selectedSteps } : project,
+      ),
+    );
+  };
+
   return (
-    <ProjectsContext.Provider value={{ projects, createProject }}>
+    <ProjectsContext.Provider
+      value={{
+        projects,
+        createProject,
+        updateSelectedSteps,
+      }}
+    >
       {children}
     </ProjectsContext.Provider>
   );

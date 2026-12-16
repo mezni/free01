@@ -13,4 +13,5 @@ export interface Project {
   status: ProjectStatus;
   specificationVersion: string;
   updatedAt: string;
+  selectedSteps: string[];
 }

@@ -9,6 +9,7 @@ export const mockProjects: Project[] = [
     status: "In Progress",
     specificationVersion: "v1.2",
     updatedAt: "2026-12-14",
+    selectedSteps: [],
   },
   {
     id: "2",
@@ -18,6 +19,7 @@ export const mockProjects: Project[] = [
     status: "Draft",
     specificationVersion: "v1.0",
     updatedAt: "2026-12-13",
+    selectedSteps: [],
   },
   {
     id: "3",
@@ -27,5 +29,6 @@ export const mockProjects: Project[] = [
     status: "Ready",
     specificationVersion: "v2.1",
     updatedAt: "2026-12-10",
+    selectedSteps: [],
   },
 ];
