@@ -4,6 +4,7 @@ import { DashboardPage } from "../features/dashboard/pages/DashboardPage";
 import { ProjectsPage } from "../features/projects/pages/ProjectsPage";
 import { CreateProjectPage } from "../features/projects/pages/CreateProjectPage";
 import { SettingsPage } from "../features/settings/pages/SettingsPage";
+import { ProjectWorkspacePage } from "../features/projects/pages/ProjectWorkspacePage";
 
 export const router = createBrowserRouter([
   {
@@ -20,6 +21,10 @@ export const router = createBrowserRouter([
       {
         path: "/projects/new",
         element: <CreateProjectPage />,
+      },
+      {
+        path: "/projects/:projectId/:stepId?",
+        element: <ProjectWorkspacePage />,
       },
       {
         path: "/settings",

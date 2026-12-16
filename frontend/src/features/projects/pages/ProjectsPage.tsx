@@ -55,7 +55,11 @@ export function ProjectsPage() {
 
               <tbody className="divide-y divide-slate-100">
                 {projects.map((project) => (
-                  <tr key={project.id} className="hover:bg-slate-50">
+                  <tr
+                    key={project.id}
+                    onClick={() => navigate(`/projects/${project.id}/overview`)}
+                    className="cursor-pointer hover:bg-slate-50"
+                  >
                     <td className="min-w-64 px-5 py-4">
                       <p className="font-medium text-slate-900">
                         {project.name}

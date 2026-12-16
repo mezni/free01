@@ -38,9 +38,7 @@ export function CreateProjectPage() {
       architectureType,
     });
 
-    navigate("/projects", {
-      state: { createdProjectId: project.id },
-    });
+    navigate(`/projects/${project.id}/overview`);
   }
 
   return (
