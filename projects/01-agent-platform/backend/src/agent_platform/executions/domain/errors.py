@@ -1,0 +1,2 @@
+class InvalidExecutionTransitionError(Exception):
+    pass

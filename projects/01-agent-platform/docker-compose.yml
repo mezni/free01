@@ -1,0 +1,84 @@
+services:
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: agent_platform
+      POSTGRES_USER: agent_platform
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-local_dev_only_change_me}
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U agent_platform -d agent_platform"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  migrate:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    command: ["uv", "run", "--no-sync", "--package", "agent-platform-backend", "alembic", "-c", "backend/alembic.ini", "upgrade", "head"]
+    environment:
+      APP_ENV: local
+      DATABASE_URL: postgresql+asyncpg://agent_platform:${POSTGRES_PASSWORD:-local_dev_only_change_me}@postgres:5432/agent_platform
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: "no"
+
+  api:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    command: ["uv", "run", "--no-sync", "--package", "agent-platform-backend", "uvicorn", "agent_platform.main:app", "--host", "0.0.0.0", "--port", "8000"]
+    environment:
+      APP_ENV: local
+      LOG_LEVEL: INFO
+      DATABASE_URL: postgresql+asyncpg://agent_platform:${POSTGRES_PASSWORD:-local_dev_only_change_me}@postgres:5432/agent_platform
+      CORS_ORIGINS: http://localhost:5173
+      OIDC_ISSUER: ${OIDC_ISSUER:-http://localhost:8080/realms/agent-platform}
+      OIDC_AUDIENCE: ${OIDC_AUDIENCE:-agent-platform-api}
+      OIDC_JWKS_URL: ${OIDC_JWKS_URL_DOCKER:-http://host.docker.internal:8080/realms/agent-platform/protocol/openid-connect/certs}
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    ports:
+      - "127.0.0.1:8000:8000"
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health/ready', timeout=3)"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  portal:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    ports:
+      - "127.0.0.1:5173:5173"
+    depends_on:
+      api:
+        condition: service_healthy
+
+  # Execution processing is deliberately opt-in until the runtime/gateway
+  # dependency wiring is completed and verified. See docs/REVIEW.md.
+  worker:
+    profiles: ["incomplete-runtime"]
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    command: ["uv", "run", "--no-sync", "--package", "agent-platform-backend", "agent-platform-worker"]
+    environment:
+      APP_ENV: local
+      DATABASE_URL: postgresql+asyncpg://agent_platform:${POSTGRES_PASSWORD:-local_dev_only_change_me}@postgres:5432/agent_platform
+      WORKER_POLL_INTERVAL_SECONDS: 1
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+
+volumes:
+  postgres-data:

@@ -1,0 +1,85 @@
+{
+  "name": "agent-platform",
+  "displayName": "Agent Platform",
+  "description": "Develop and execute governed agents from VS Code",
+  "version": "0.1.0",
+  "publisher": "agent-platform",
+  "engines": {
+    "vscode": "^1.95.0"
+  },
+  "categories": [
+    "Other",
+    "Machine Learning"
+  ],
+  "activationEvents": [
+    "onStartupFinished"
+  ],
+  "main": "./dist/extension.js",
+  "scripts": {
+    "compile": "node esbuild.mjs",
+    "watch": "node esbuild.mjs --watch",
+    "check-types": "tsc --noEmit",
+    "package": "vsce package"
+  },
+  "contributes": {
+    "configuration": {
+      "title": "Agent Platform",
+      "properties": {
+        "agentPlatform.baseUrl": {
+          "type": "string",
+          "default": "http://localhost:8000",
+          "description": "Agent Platform API URL"
+        },
+        "agentPlatform.portalUrl": {
+          "type": "string",
+          "default": "http://localhost:5173",
+          "description": "Agent Platform portal URL"
+        },
+        "agentPlatform.tenantId": {
+          "type": "string",
+          "default": "",
+          "description": "Active tenant identifier"
+        },
+        "agentPlatform.pollIntervalMs": {
+          "type": "number",
+          "default": 2000,
+          "minimum": 1000,
+          "maximum": 15000
+        }
+      }
+    },
+    "commands": [
+      {
+        "command": "agentPlatform.setAccessToken",
+        "title": "Agent Platform: Set Access Token"
+      },
+      {
+        "command": "agentPlatform.registerAgent",
+        "title": "Agent Platform: Register Agent"
+      },
+      {
+        "command": "agentPlatform.publishAgent",
+        "title": "Agent Platform: Publish Agent"
+      },
+      {
+        "command": "agentPlatform.runAgent",
+        "title": "Agent Platform: Run Agent"
+      },
+      {
+        "command": "agentPlatform.openExecution",
+        "title": "Agent Platform: Open Execution"
+      },
+      {
+        "command": "agentPlatform.clearAccessToken",
+        "title": "Agent Platform: Clear Access Token"
+      }
+    ]
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "@types/vscode": "^1.95.0",
+    "esbuild": "^0.24.0",
+    "typescript": "^5.7.0",
+    "@vscode/vsce": "^3.0.0"
+  }
+}
